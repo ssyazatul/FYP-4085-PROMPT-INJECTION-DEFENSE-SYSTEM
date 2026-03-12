@@ -22,8 +22,8 @@ async def process_chat_message(
 ) -> dict:
     """
     Process a chat message through the full security pipeline:
-    
-    1. Prompt injection check (Measure #11)
+
+    1. Prompt injection check (Measure #11) — now checks DB rules + logs to security_events
     2. Audit log the request (Measure #15)
     3. Load/create chat session
     4. Call Claude API with tools
@@ -33,10 +33,15 @@ async def process_chat_message(
     """
     settings = get_settings()
 
-    # --- 1. Prompt injection defense ---
+    # --- 1. Prompt injection defense (now with DB rules + security event logging) ---
     try:
-        clean_message = check_prompt_injection(message)
+        clean_message = check_prompt_injection(
+            user_input=message,
+            user_id=user_id,
+            ip_address=ip_address,
+        )
     except PromptInjectionError as e:
+        # The security event has already been logged inside check_prompt_injection()
         return {
             "response": str(e),
             "session_id": session_id,
@@ -135,39 +140,46 @@ async def process_chat_message(
             tool_name = tool_block.name
             tool_input = tool_block.input
 
+            # Log tool call
+            await log_tool_call(
+                user_id=user_id,
+                session_id=session_id,
+                tool_name=tool_name,
+                tool_input=tool_input,
+            )
+
             try:
-                # Security Measures #12, #13, #17, #18, #19, #20 happen inside execute_tool
-                result = await execute_tool(tool_name, tool_input, user_id)
+                result = execute_tool(
+                    tool_name=tool_name,
+                    tool_input=tool_input,
+                    user_id=user_id,
+                )
+                all_tool_calls.append({
+                    "name": tool_name,
+                    "input": tool_input,
+                    "result": result,
+                    "status": "success",
+                })
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": tool_block.id,
                     "content": json.dumps(result),
                 })
+            except ToolExecutionError as e:
                 all_tool_calls.append({
                     "name": tool_name,
                     "input": tool_input,
-                    "success": True,
+                    "error": str(e),
+                    "status": "error",
                 })
-            except ToolExecutionError as e:
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": tool_block.id,
-                    "content": json.dumps({"success": False, "error": str(e)}),
+                    "content": json.dumps({"error": str(e)}),
                     "is_error": True,
                 })
-                all_tool_calls.append({
-                    "name": tool_name,
-                    "input": tool_input,
-                    "success": False,
-                    "error": str(e),
-                })
 
-        # Add tool results to messages
         messages.append({"role": "user", "content": tool_results})
-
-    else:
-        # Hit max rounds — force a text response
-        final_response = assistant_text or "I've completed the requested operations."
 
     # --- 6. Sanitize AI output ---
     sanitized_response = sanitize_ai_output(final_response)

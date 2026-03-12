@@ -18,7 +18,7 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  // Fetch user profile
+  // Fetch user profile (includes role for admin check)
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
@@ -26,15 +26,16 @@ export default async function DashboardLayout({
     .single();
 
   return (
-    <div className='flex h-screen overflow-hidden bg-zinc-950'>
+    <div className="flex h-screen overflow-hidden bg-zinc-950">
       <Sidebar
         user={{
           id: user.id,
           email: user.email || "",
           fullName: profile?.full_name || "",
+          role: profile?.role || "user",
         }}
       />
-      <main className='flex-1 overflow-auto'>{children}</main>
+      <main className="flex-1 overflow-auto">{children}</main>
     </div>
   );
 }
