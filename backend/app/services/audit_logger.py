@@ -70,6 +70,7 @@ async def log_tool_call(
     user_id: str,
     tool_name: str,
     tool_input: dict,
+    session_id: str | None = None,
     tool_result: dict | None = None,
     success: bool = True,
     error: str | None = None,
@@ -83,6 +84,7 @@ async def log_tool_call(
         details={
             "tool_name": tool_name,
             "tool_input": tool_input,
+            "session_id": session_id,
             "success": success,
             "error": error,
             "timestamp": datetime.now(timezone.utc).isoformat(),

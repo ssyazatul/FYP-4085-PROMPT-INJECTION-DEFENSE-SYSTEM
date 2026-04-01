@@ -149,7 +149,7 @@ async def process_chat_message(
             )
 
             try:
-                result = execute_tool(
+                result = await execute_tool(
                     tool_name=tool_name,
                     tool_input=tool_input,
                     user_id=user_id,

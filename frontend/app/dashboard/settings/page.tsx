@@ -3,9 +3,17 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { sanitizeInput, getCSRFToken } from "@/lib/sanitize";
-import { Save, Loader2, CheckCircle2 } from "lucide-react";
-import type { Profile } from "@/lib/types";
+import { sanitizeInput } from "@/lib/sanitize";
+import { Loader2, Save, CheckCircle2 } from "lucide-react";
+
+interface Profile {
+  id: string;
+  email: string;
+  full_name: string;
+  company_name: string;
+  phone: string;
+  address: string;
+}
 
 export default function SettingsPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -70,8 +78,8 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className='flex items-center justify-center h-full'>
-        <Loader2 className='w-6 h-6 text-zinc-500 animate-spin' />
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
       </div>
     );
   }
@@ -79,80 +87,82 @@ export default function SettingsPage() {
   if (!profile) return null;
 
   return (
-    <div className='p-6 max-w-2xl space-y-6'>
+    <div className="p-6 max-w-2xl space-y-6">
       <div>
-        <h1 className='text-xl font-semibold text-zinc-100'>Settings</h1>
-        <p className='text-sm text-zinc-500 mt-0.5'>
+        <h1 className="text-xl font-semibold text-slate-900">Settings</h1>
+        <p className="text-sm text-slate-500 mt-0.5">
           Manage your profile information
         </p>
       </div>
 
-      <div className='bg-zinc-900 border border-zinc-800 rounded-xl p-6 space-y-5'>
+      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
         {error && (
-          <div className='bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3 text-red-400 text-sm'>
+          <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-700 text-sm">
             {error}
           </div>
         )}
 
-        <div className='grid grid-cols-2 gap-4'>
-          <div className='space-y-2'>
-            <label className='block text-sm font-medium text-zinc-300'>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
               Full Name
             </label>
             <input
-              type='text'
+              type="text"
               value={profile.full_name}
               onChange={(e) =>
                 setProfile({ ...profile, full_name: e.target.value })
               }
-              className='w-full px-3 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-colors'
+              className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-colors"
             />
           </div>
-          <div className='space-y-2'>
-            <label className='block text-sm font-medium text-zinc-300'>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
               Company Name
             </label>
             <input
-              type='text'
+              type="text"
               value={profile.company_name}
               onChange={(e) =>
                 setProfile({ ...profile, company_name: e.target.value })
               }
-              className='w-full px-3 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-colors'
+              className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-colors"
             />
           </div>
         </div>
 
-        <div className='space-y-2'>
-          <label className='block text-sm font-medium text-zinc-300'>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-slate-700">
             Email
           </label>
           <input
-            type='email'
+            type="email"
             value={profile.email}
             disabled
-            className='w-full px-3 py-2.5 bg-zinc-800/50 border border-zinc-700 rounded-lg text-sm text-zinc-500 cursor-not-allowed'
+            className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-400 cursor-not-allowed"
           />
-          <p className='text-xs text-zinc-600'>
+          <p className="text-xs text-slate-400">
             Email is managed by authentication and cannot be changed here.
           </p>
         </div>
 
-        <div className='space-y-2'>
-          <label className='block text-sm font-medium text-zinc-300'>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-slate-700">
             Phone
           </label>
           <input
-            type='tel'
+            type="tel"
             value={profile.phone}
-            onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-            className='w-full px-3 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-colors'
-            placeholder='+60 12-345 6789'
+            onChange={(e) =>
+              setProfile({ ...profile, phone: e.target.value })
+            }
+            className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-colors"
+            placeholder="+60 12-345 6789"
           />
         </div>
 
-        <div className='space-y-2'>
-          <label className='block text-sm font-medium text-zinc-300'>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-slate-700">
             Address
           </label>
           <textarea
@@ -161,27 +171,27 @@ export default function SettingsPage() {
               setProfile({ ...profile, address: e.target.value })
             }
             rows={3}
-            className='w-full px-3 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-colors resize-none'
-            placeholder='Your business address'
+            className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-colors resize-none"
+            placeholder="Your business address"
           />
         </div>
 
-        <div className='flex items-center gap-3 pt-2'>
+        <div className="flex items-center gap-3 pt-2">
           <button
             onClick={handleSave}
             disabled={saving}
-            className='inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 rounded-lg text-sm font-semibold text-white transition-colors'
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-lg text-sm font-semibold text-white transition-colors shadow-sm"
           >
             {saving ? (
-              <Loader2 className='w-4 h-4 animate-spin' />
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Save className='w-4 h-4' />
+              <Save className="w-4 h-4" />
             )}
             {saving ? "Saving..." : "Save Changes"}
           </button>
           {saved && (
-            <span className='inline-flex items-center gap-1 text-sm text-emerald-400'>
-              <CheckCircle2 className='w-4 h-4' />
+            <span className="inline-flex items-center gap-1 text-sm text-emerald-600">
+              <CheckCircle2 className="w-4 h-4" />
               Saved
             </span>
           )}

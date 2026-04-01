@@ -19,10 +19,26 @@ export function DownloadButton({ invoiceId }: { invoiceId: string }) {
       });
 
       if (!response.ok) {
-        throw new Error("Download failed");
+        let errorMsg = `HTTP ${response.status}`;
+        try {
+          const errorData = await response.json();
+          errorMsg = errorData.error || errorData.detail || errorMsg;
+        } catch {
+          const text = await response.text();
+          if (text) errorMsg = text;
+        }
+        console.error("Download failed:", response.status, errorMsg);
+        alert(`Download failed: ${errorMsg}`);
+        return;
       }
 
-      // Create a blob from the PDF response and trigger download
+      const contentType = response.headers.get("Content-Type");
+      if (!contentType?.includes("application/pdf")) {
+        console.error("Unexpected content type:", contentType);
+        alert("Download failed: Server did not return a PDF.");
+        return;
+      }
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -34,7 +50,7 @@ export function DownloadButton({ invoiceId }: { invoiceId: string }) {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Download error:", error);
-      alert("Failed to download PDF. Please try again.");
+      alert("Failed to download PDF. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -44,12 +60,12 @@ export function DownloadButton({ invoiceId }: { invoiceId: string }) {
     <button
       onClick={handleDownload}
       disabled={loading}
-      className='inline-flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 border border-zinc-700 rounded-lg text-sm font-medium text-zinc-200 transition-colors'
+      className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 disabled:opacity-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 transition-colors shadow-sm"
     >
       {loading ? (
-        <Loader2 className='w-4 h-4 animate-spin' />
+        <Loader2 className="w-4 h-4 animate-spin" />
       ) : (
-        <Download className='w-4 h-4' />
+        <Download className="w-4 h-4" />
       )}
       {loading ? "Generating..." : "Download PDF"}
     </button>

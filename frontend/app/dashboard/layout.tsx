@@ -26,7 +26,7 @@ export default async function DashboardLayout({
     .single();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-zinc-950">
+    <div className="flex h-screen overflow-hidden bg-slate-50">
       <Sidebar
         user={{
           id: user.id,
@@ -34,6 +34,7 @@ export default async function DashboardLayout({
           fullName: profile?.full_name || "",
           role: profile?.role || "user",
         }}
+        isAdmin={profile?.role === "admin"}
       />
       <main className="flex-1 overflow-auto">{children}</main>
     </div>

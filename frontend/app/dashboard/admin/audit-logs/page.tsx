@@ -1,205 +1,222 @@
-'use client';
+// app/dashboard/admin/audit-logs/page.tsx
+"use client";
 
-import { useEffect, useState, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Filter, Activity } from 'lucide-react';
+import { useEffect, useState, useCallback } from "react";
+import { Activity, Search, Filter, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface AuditLog {
   id: string;
   user_id: string;
   action: string;
-  resource_type: string;
-  resource_id: string | null;
-  details: Record<string, unknown> | null;
+  table_name: string;
+  record_id: string | null;
+  old_data: Record<string, unknown> | null;
+  new_data: Record<string, unknown> | null;
+  ip_address: string | null;
   created_at: string;
-  profiles?: { email: string } | null;
 }
 
-interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
+const actionColors: Record<string, string> = {
+  INSERT: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+  UPDATE: "bg-blue-50 text-blue-700 border border-blue-200",
+  DELETE: "bg-red-50 text-red-700 border border-red-200",
+};
 
 export default function AuditLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([]);
-  const [pagination, setPagination] = useState<Pagination>({
-    page: 1, limit: 30, total: 0, totalPages: 0,
-  });
   const [loading, setLoading] = useState(true);
-  const [filterAction, setFilterAction] = useState('');
-  const [filterResource, setFilterResource] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterTable, setFilterTable] = useState("");
+  const [expandedLog, setExpandedLog] = useState<string | null>(null);
 
   const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      params.set('page', pagination.page.toString());
-      params.set('limit', '30');
-      if (filterAction) params.set('action', filterAction);
-      if (filterResource) params.set('resource_type', filterResource);
-      if (dateFrom) params.set('from', new Date(dateFrom).toISOString());
-      if (dateTo) params.set('to', new Date(dateTo + 'T23:59:59').toISOString());
+      const params = new URLSearchParams({ page: String(page), limit: "20" });
+      if (filterTable) params.set("table", filterTable);
+      if (searchQuery) params.set("search", searchQuery);
 
       const res = await fetch(`/api/admin/audit-logs?${params}`);
       const json = await res.json();
       setLogs(json.logs || []);
-      setPagination(json.pagination || pagination);
+      setTotalPages(json.totalPages || 1);
     } catch (err) {
-      console.error('Failed to fetch audit logs:', err);
+      console.error("Failed to fetch audit logs:", err);
     } finally {
       setLoading(false);
     }
-  }, [pagination.page, filterAction, filterResource, dateFrom, dateTo]);
+  }, [page, filterTable, searchQuery]);
 
   useEffect(() => {
     fetchLogs();
   }, [fetchLogs]);
 
-  function goToPage(page: number) {
-    setPagination((prev) => ({ ...prev, page }));
-  }
-
-  const actionColors: Record<string, string> = {
-    INSERT: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
-    UPDATE: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-    DELETE: 'bg-red-500/10 text-red-400 border border-red-500/20',
-  };
-
-  const inputClass = "text-sm bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-zinc-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/40";
-
   return (
     <div className="max-w-6xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-100">Audit Logs</h1>
-        <p className="text-sm text-zinc-500 mt-1">
-          Immutable record of all data operations performed in the system.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Audit Logs</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Immutable record of all data changes across the system.
+          </p>
+        </div>
+        <button
+          onClick={fetchLogs}
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+        >
+          <RefreshCw className="w-4 h-4" />
+          Refresh
+        </button>
       </div>
 
       {/* Filters */}
-      <div className="flex items-end gap-3 flex-wrap p-4 bg-zinc-900 rounded-xl border border-zinc-800">
-        <div className="flex items-center gap-2 text-sm text-zinc-400">
-          <Filter className="w-4 h-4" />
-          <span className="font-medium">Filters:</span>
+      <div className="flex items-center gap-3">
+        <div className="relative flex-1 max-w-xs">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+            placeholder="Search by user ID or action..."
+            className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+          />
         </div>
-        <div>
-          <label className="block text-xs text-zinc-500 mb-1">Action</label>
+        <div className="relative">
+          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <select
-            value={filterAction}
-            onChange={(e) => { setFilterAction(e.target.value); setPagination((p) => ({ ...p, page: 1 })); }}
-            className={inputClass}
+            value={filterTable}
+            onChange={(e) => { setFilterTable(e.target.value); setPage(1); }}
+            className="pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 appearance-none"
           >
-            <option value="">All Actions</option>
-            <option value="INSERT">INSERT</option>
-            <option value="UPDATE">UPDATE</option>
-            <option value="DELETE">DELETE</option>
+            <option value="">All Tables</option>
+            <option value="invoices">Invoices</option>
+            <option value="invoice_items">Invoice Items</option>
+            <option value="profiles">Profiles</option>
+            <option value="chat_sessions">Chat Sessions</option>
+            <option value="chat_messages">Chat Messages</option>
           </select>
-        </div>
-        <div>
-          <label className="block text-xs text-zinc-500 mb-1">Resource</label>
-          <select
-            value={filterResource}
-            onChange={(e) => { setFilterResource(e.target.value); setPagination((p) => ({ ...p, page: 1 })); }}
-            className={inputClass}
-          >
-            <option value="">All Resources</option>
-            <option value="invoice">Invoice</option>
-            <option value="invoice_item">Invoice Item</option>
-            <option value="prompt_rule">Prompt Rule</option>
-            <option value="chat_message">Chat Message</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs text-zinc-500 mb-1">From</label>
-          <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPagination((p) => ({ ...p, page: 1 })); }} className={inputClass} />
-        </div>
-        <div>
-          <label className="block text-xs text-zinc-500 mb-1">To</label>
-          <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPagination((p) => ({ ...p, page: 1 })); }} className={inputClass} />
         </div>
       </div>
 
-      {/* Table */}
+      {/* Logs List */}
       {loading ? (
         <div className="space-y-2">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-14 bg-zinc-800 rounded-lg animate-pulse" />
+            <div key={i} className="h-16 bg-slate-100 rounded-xl animate-pulse" />
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <div className="text-center py-12 border border-dashed border-zinc-700 rounded-xl">
-          <Activity className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
-          <p className="text-sm text-zinc-500">No audit logs match your filters.</p>
+        <div className="text-center py-12">
+          <Activity className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-500">No audit logs found.</p>
         </div>
       ) : (
-        <div className="border border-zinc-800 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-zinc-900 border-b border-zinc-800">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">Timestamp</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">User</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">Action</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">Resource</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-800">
-                {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-900/50 transition-colors">
-                    <td className="px-4 py-3 text-xs text-zinc-500 whitespace-nowrap font-mono">
-                      {new Date(log.created_at).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-zinc-300 whitespace-nowrap">
-                      {log.profiles?.email || log.user_id?.slice(0, 8) || '—'}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${actionColors[log.action] || 'bg-zinc-800 text-zinc-400'}`}>
+        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50">
+                <th className="text-left text-xs font-medium text-slate-500 uppercase tracking-wider px-5 py-3">
+                  Action
+                </th>
+                <th className="text-left text-xs font-medium text-slate-500 uppercase tracking-wider px-5 py-3">
+                  Table
+                </th>
+                <th className="text-left text-xs font-medium text-slate-500 uppercase tracking-wider px-5 py-3">
+                  User
+                </th>
+                <th className="text-left text-xs font-medium text-slate-500 uppercase tracking-wider px-5 py-3">
+                  IP
+                </th>
+                <th className="text-right text-xs font-medium text-slate-500 uppercase tracking-wider px-5 py-3">
+                  Time
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {logs.map((log) => (
+                <>
+                  <tr
+                    key={log.id}
+                    className="hover:bg-slate-50 transition-colors cursor-pointer"
+                    onClick={() =>
+                      setExpandedLog(expandedLog === log.id ? null : log.id)
+                    }
+                  >
+                    <td className="px-5 py-3">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                          actionColors[log.action] || "bg-slate-100 text-slate-600"
+                        }`}
+                      >
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-400 whitespace-nowrap">
-                      {log.resource_type}
-                      {log.resource_id && <span className="text-zinc-600 ml-1">#{log.resource_id.slice(0, 8)}</span>}
+                    <td className="px-5 py-3 text-sm text-slate-700 font-mono">
+                      {log.table_name}
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-500 max-w-xs truncate">
-                      {log.details ? JSON.stringify(log.details) : '—'}
+                    <td className="px-5 py-3 text-sm text-slate-500 font-mono">
+                      {log.user_id?.slice(0, 8)}...
+                    </td>
+                    <td className="px-5 py-3 text-sm text-slate-500">
+                      {log.ip_address || "—"}
+                    </td>
+                    <td className="px-5 py-3 text-sm text-slate-400 text-right">
+                      {new Date(log.created_at).toLocaleString()}
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                  {expandedLog === log.id && (
+                    <tr key={`${log.id}-detail`}>
+                      <td colSpan={5} className="px-5 py-3 bg-slate-50">
+                        <div className="grid grid-cols-2 gap-4 text-xs">
+                          {log.old_data && (
+                            <div>
+                              <p className="font-semibold text-slate-600 mb-1">Old Data</p>
+                              <pre className="bg-white border border-slate-200 rounded-lg p-3 overflow-x-auto max-h-40 font-mono text-slate-600">
+                                {JSON.stringify(log.old_data, null, 2)}
+                              </pre>
+                            </div>
+                          )}
+                          {log.new_data && (
+                            <div>
+                              <p className="font-semibold text-slate-600 mb-1">New Data</p>
+                              <pre className="bg-white border border-slate-200 rounded-lg p-3 overflow-x-auto max-h-40 font-mono text-slate-600">
+                                {JSON.stringify(log.new_data, null, 2)}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
       {/* Pagination */}
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-500">
-            Showing {(pagination.page - 1) * pagination.limit + 1}–{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} logs
-          </p>
-          <div className="flex items-center gap-1">
-            <button onClick={() => goToPage(pagination.page - 1)} disabled={pagination.page <= 1} className="p-2 rounded-lg border border-zinc-800 hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-zinc-400">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            {Array.from({ length: Math.min(pagination.totalPages, 5) }, (_, i) => {
-              const start = Math.max(1, pagination.page - 2);
-              const page = start + i;
-              if (page > pagination.totalPages) return null;
-              return (
-                <button key={page} onClick={() => goToPage(page)} className={`w-8 h-8 rounded-lg text-xs font-medium transition-colors ${page === pagination.page ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'border border-zinc-800 hover:bg-zinc-800 text-zinc-400'}`}>
-                  {page}
-                </button>
-              );
-            })}
-            <button onClick={() => goToPage(pagination.page + 1)} disabled={pagination.page >= pagination.totalPages} className="p-2 rounded-lg border border-zinc-800 hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-zinc-400">
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={() => setPage(Math.max(1, page - 1))}
+            disabled={page === 1}
+            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <span className="text-sm text-slate-600">
+            Page {page} of {totalPages}
+          </span>
+          <button
+            onClick={() => setPage(Math.min(totalPages, page + 1))}
+            disabled={page === totalPages}
+            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
       )}
     </div>

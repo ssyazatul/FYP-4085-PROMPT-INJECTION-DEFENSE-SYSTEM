@@ -117,32 +117,32 @@ export default function ChatPage() {
   };
 
   return (
-    <div className='flex flex-col h-full'>
+    <div className="flex flex-col h-full bg-white">
       {/* Header */}
-      <div className='border-b border-zinc-800 px-6 py-4'>
-        <h1 className='text-lg font-semibold text-zinc-100'>AI Assistant</h1>
-        <p className='text-sm text-zinc-500'>
+      <div className="border-b border-slate-200 px-6 py-4">
+        <h1 className="text-lg font-semibold text-slate-900">AI Assistant</h1>
+        <p className="text-sm text-slate-500">
           Ask me to create, view, or manage your invoices
         </p>
       </div>
 
       {/* Messages Area */}
-      <div className='flex-1 overflow-auto px-6 py-4 space-y-4'>
+      <div className="flex-1 overflow-auto px-6 py-4 space-y-4 bg-slate-50">
         {messages.length === 0 && (
-          <div className='flex flex-col items-center justify-center h-full text-center space-y-4'>
-            <div className='w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center'>
-              <Bot className='w-8 h-8 text-emerald-400' />
+          <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+              <Bot className="w-8 h-8 text-emerald-600" />
             </div>
             <div>
-              <h2 className='text-lg font-semibold text-zinc-200'>
+              <h2 className="text-lg font-semibold text-slate-800">
                 How can I help you?
               </h2>
-              <p className='text-sm text-zinc-500 mt-1 max-w-md'>
+              <p className="text-sm text-slate-500 mt-1 max-w-md">
                 I can create invoices, look up existing ones, or generate
                 downloadable PDFs. Just describe what you need.
               </p>
             </div>
-            <div className='flex flex-wrap gap-2 justify-center max-w-lg'>
+            <div className="flex flex-wrap gap-2 justify-center max-w-lg">
               {[
                 "Create an invoice for Acme Corp",
                 "Show me my recent invoices",
@@ -151,7 +151,7 @@ export default function ChatPage() {
                 <button
                   key={suggestion}
                   onClick={() => setInput(suggestion)}
-                  className='px-3 py-1.5 text-xs bg-zinc-800 border border-zinc-700 rounded-full text-zinc-300 hover:bg-zinc-700 hover:text-zinc-100 transition-colors'
+                  className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-sm"
                 >
                   {suggestion}
                 </button>
@@ -168,8 +168,8 @@ export default function ChatPage() {
             }`}
           >
             {msg.role === "assistant" && (
-              <div className='w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 mt-0.5'>
-                <Bot className='w-4 h-4 text-emerald-400' />
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Bot className="w-4 h-4 text-emerald-600" />
               </div>
             )}
 
@@ -177,7 +177,7 @@ export default function ChatPage() {
               className={`max-w-[70%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
                 msg.role === "user"
                   ? "bg-emerald-600 text-white"
-                  : "bg-zinc-800 text-zinc-200 border border-zinc-700"
+                  : "bg-white text-slate-800 border border-slate-200 shadow-sm"
               }`}
             >
               {msg.role === "assistant" ? (
@@ -192,11 +192,11 @@ export default function ChatPage() {
 
               {/* Show tool call badges */}
               {msg.tool_calls && msg.tool_calls.length > 0 && (
-                <div className='mt-2 flex flex-wrap gap-1'>
+                <div className="mt-2 flex flex-wrap gap-1">
                   {msg.tool_calls.map((tc, i) => (
                     <span
                       key={i}
-                      className='inline-flex items-center px-2 py-0.5 text-[10px] font-medium bg-zinc-700 text-zinc-300 rounded-full'
+                      className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium bg-slate-100 text-slate-600 rounded-full"
                     >
                       🔧 {String((tc as { name?: string }).name || "tool_call")}
                     </span>
@@ -206,20 +206,20 @@ export default function ChatPage() {
             </div>
 
             {msg.role === "user" && (
-              <div className='w-8 h-8 rounded-lg bg-zinc-700 flex items-center justify-center flex-shrink-0 mt-0.5'>
-                <User className='w-4 h-4 text-zinc-300' />
+              <div className="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <User className="w-4 h-4 text-slate-600" />
               </div>
             )}
           </div>
         ))}
 
         {isLoading && (
-          <div className='flex gap-3 animate-fade-in-up'>
-            <div className='w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0'>
-              <Bot className='w-4 h-4 text-emerald-400' />
+          <div className="flex gap-3 animate-fade-in-up">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0">
+              <Bot className="w-4 h-4 text-emerald-600" />
             </div>
-            <div className='bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3'>
-              <Loader2 className='w-4 h-4 text-zinc-400 animate-spin' />
+            <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+              <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
             </div>
           </div>
         )}
@@ -228,26 +228,26 @@ export default function ChatPage() {
       </div>
 
       {/* Input Area */}
-      <div className='border-t border-zinc-800 p-4'>
-        <div className='flex items-end gap-3 max-w-4xl mx-auto'>
+      <div className="border-t border-slate-200 p-4 bg-white">
+        <div className="flex items-end gap-3 max-w-4xl mx-auto">
           <textarea
             ref={inputRef}
             value={input}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             rows={1}
-            placeholder='Type your message...'
-            className='flex-1 resize-none px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-colors'
+            placeholder="Type your message..."
+            className="flex-1 resize-none px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-colors"
           />
           <button
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
-            className='p-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-colors'
+            className="p-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-colors shadow-sm"
           >
-            <Send className='w-4 h-4 text-white' />
+            <Send className="w-4 h-4 text-white" />
           </button>
         </div>
-        <p className='text-[10px] text-zinc-600 text-center mt-2'>
+        <p className="text-[10px] text-slate-400 text-center mt-2">
           All inputs are sanitized. AI tool calls are validated and scoped to
           your account.
         </p>

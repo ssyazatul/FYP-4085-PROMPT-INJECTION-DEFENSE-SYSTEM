@@ -1,5 +1,6 @@
 # app/api/chat.py
 # POST /chat — AI chat endpoint with full security pipeline
+import uuid
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -64,8 +65,11 @@ async def chat(request: Request):
         ip_address=ip_address,
     )
 
+    # 5. Ensure session_id is never None (fallback to new UUID)
+    resolved_session_id = result.get("session_id") or str(uuid.uuid4())
+
     return ChatResponse(
         response=result["response"],
-        session_id=result["session_id"],
+        session_id=resolved_session_id,
         tool_calls=result.get("tool_calls", []),
     )

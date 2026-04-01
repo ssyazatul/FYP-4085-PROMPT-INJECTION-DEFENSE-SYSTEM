@@ -1,57 +1,42 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import {
-  Users,
-  FileText,
-  Shield,
-  AlertTriangle,
-  Activity,
-  MessageSquare,
-} from 'lucide-react';
-
-interface Stats {
-  totalUsers: number;
-  totalInvoices: number;
-  activePromptRules: number;
-  eventsLast24h: number;
-  criticalEventsLast24h: number;
-  chatSessionsToday: number;
-}
+import { useEffect, useState } from "react";
+import { Shield, AlertTriangle, Activity } from "lucide-react";
 
 interface SecurityEvent {
   id: string;
   event_type: string;
   severity: string;
   user_id: string | null;
+  ip_address: string | null;
   details: Record<string, unknown> | null;
   created_at: string;
 }
 
 interface DashboardData {
-  stats: Stats;
+  activePromptRules: number;
+  eventsLast24h: number;
+  criticalLast24h: number;
   recentActivity: SecurityEvent[];
-  eventBreakdown: Record<string, number>;
-  severityBreakdown: Record<string, number>;
 }
 
 const severityColors: Record<string, string> = {
-  info: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-  warning: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-  critical: 'bg-red-500/10 text-red-400 border border-red-500/20',
+  info: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
+  warning: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
+  critical: "bg-red-500/10 text-red-400 border border-red-500/20",
 };
 
 const eventTypeLabels: Record<string, string> = {
-  login_failed: 'Login Failed',
-  login_success: 'Login Success',
-  rate_limit_hit: 'Rate Limit Hit',
-  prompt_injection_blocked: 'Injection Blocked',
-  unauthorized_access: 'Unauthorized Access',
-  invalid_signature: 'Invalid Signature',
-  csrf_violation: 'CSRF Violation',
-  suspicious_input: 'Suspicious Input',
-  tool_call_rejected: 'Tool Call Rejected',
-  admin_action: 'Admin Action',
+  login_failed: "Login Failed",
+  login_success: "Login Success",
+  rate_limit_hit: "Rate Limit Hit",
+  prompt_injection_blocked: "Injection Blocked",
+  unauthorized_access: "Unauthorized Access",
+  invalid_signature: "Invalid Signature",
+  csrf_violation: "CSRF Violation",
+  suspicious_input: "Suspicious Input",
+  tool_call_rejected: "Tool Call Rejected",
+  admin_action: "Admin Action",
 };
 
 export default function AdminOverview() {
@@ -59,170 +44,171 @@ export default function AdminOverview() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    async function fetchStats() {
+      try {
+        const res = await fetch("/api/admin/stats");
+        if (res.ok) {
+          const json = await res.json();
+          setData(json);
+        }
+      } catch (err) {
+        console.error("Failed to fetch admin stats:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
     fetchStats();
   }, []);
-
-  async function fetchStats() {
-    try {
-      const res = await fetch('/api/admin/stats');
-      const json = await res.json();
-      setData(json);
-    } catch (err) {
-      console.error('Failed to fetch admin stats:', err);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   if (loading) {
     return (
       <div className="animate-pulse space-y-6">
         <div className="h-8 bg-zinc-800 rounded w-48" />
         <div className="grid grid-cols-3 gap-4">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-28 bg-zinc-800 rounded-xl" />
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-28 bg-zinc-800/50 rounded-xl" />
           ))}
         </div>
+        <div className="h-64 bg-zinc-800/50 rounded-xl" />
       </div>
     );
   }
 
-  if (!data) return <p className="text-zinc-500">Failed to load dashboard data.</p>;
-
-  const statCards = [
-    { label: 'Total Users', value: data.stats.totalUsers, icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20' },
-    { label: 'Total Invoices', value: data.stats.totalInvoices, icon: FileText, color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' },
-    { label: 'Active Prompt Rules', value: data.stats.activePromptRules, icon: Shield, color: 'text-violet-400', bg: 'bg-violet-500/10 border-violet-500/20' },
-    { label: 'Events (24h)', value: data.stats.eventsLast24h, icon: Activity, color: 'text-zinc-400', bg: 'bg-zinc-800 border-zinc-700' },
-    { label: 'Critical (24h)', value: data.stats.criticalEventsLast24h, icon: AlertTriangle, color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' },
-    { label: 'Chats Today', value: data.stats.chatSessionsToday, icon: MessageSquare, color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20' },
-  ];
+  if (!data) {
+    return <p className="text-zinc-400">Failed to load dashboard data.</p>;
+  }
 
   return (
-    <div className="max-w-6xl space-y-8">
+    <div className="max-w-4xl space-y-8">
+      {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-zinc-100">Security Dashboard</h1>
-        <p className="text-sm text-zinc-400 mt-1">
-          Monitor system security, manage AI prompt rules, and review audit trails.
+        <h1 className="text-2xl font-bold text-slate-900">Security Overview</h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Real-time security status of the AI invoice system.
         </p>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        {statCards.map((card) => (
-          <div
-            key={card.label}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 hover:border-zinc-700 transition-colors"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
-                {card.label}
-              </span>
-              <div className={`w-8 h-8 rounded-lg border ${card.bg} flex items-center justify-center`}>
-                <card.icon className={`w-4 h-4 ${card.color}`} />
-              </div>
+      <div className="grid grid-cols-3 gap-4">
+        {/* Active Prompt Rules */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+              Active Rules
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+              <Shield className="w-4 h-4 text-emerald-400" />
             </div>
-            <p className="text-3xl font-bold text-zinc-100">{card.value}</p>
           </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Severity Breakdown */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-zinc-100 mb-4">
-            Severity Breakdown (Last 7 Days)
-          </h3>
-          <div className="space-y-3">
-            {Object.entries(data.severityBreakdown).map(([severity, count]) => {
-              const total = Object.values(data.severityBreakdown).reduce((a, b) => a + b, 0);
-              const pct = total > 0 ? (count / total) * 100 : 0;
-              const barColor =
-                severity === 'critical'
-                  ? 'bg-red-500'
-                  : severity === 'warning'
-                  ? 'bg-amber-500'
-                  : 'bg-blue-500';
-
-              return (
-                <div key={severity}>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm capitalize text-zinc-300">{severity}</span>
-                    <span className="text-sm font-mono text-zinc-300">{count}</span>
-                  </div>
-                  <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full ${barColor} rounded-full transition-all`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <p className="text-3xl font-bold text-slate-900">
+            {data.activePromptRules}
+          </p>
+          <p className="text-xs text-zinc-500 mt-1">Prompt rules enforced</p>
         </div>
 
-        {/* Event Type Breakdown */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-zinc-100 mb-4">
-            Event Types (Last 7 Days)
-          </h3>
-          <div className="space-y-2">
-            {Object.entries(data.eventBreakdown)
-              .sort(([, a], [, b]) => b - a)
-              .slice(0, 8)
-              .map(([type, count]) => (
-                <div key={type} className="flex items-center justify-between py-1.5">
-                  <span className="text-sm text-zinc-300">
-                    {eventTypeLabels[type] || type}
-                  </span>
-                  <span className="text-sm font-mono bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded">
-                    {count}
-                  </span>
-                </div>
-              ))}
-            {Object.keys(data.eventBreakdown).length === 0 && (
-              <p className="text-sm text-zinc-500 py-4 text-center">No events recorded yet.</p>
-            )}
+        {/* Security Events (24h) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+              Events (24h)
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+              <Activity className="w-4 h-4 text-amber-400" />
+            </div>
           </div>
+          <p className="text-3xl font-bold text-slate-900">
+            {data.eventsLast24h}
+          </p>
+          <p className="text-xs text-zinc-500 mt-1">Total security events</p>
+        </div>
+
+        {/* Critical Events (24h) */}
+        <div className={`bg-white border rounded-xl p-5 ${
+          data.criticalLast24h > 0
+            ? "border-red-500/30"
+            : "border-slate-200"
+        }`}>
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+              Critical (24h)
+            </span>
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+              data.criticalLast24h > 0
+                ? "bg-red-500/10 border border-red-500/20"
+                : "bg-red-100 border border-amber-700"
+            }`}>
+              <AlertTriangle className={`w-4 h-4 ${
+                data.criticalLast24h > 0 ? "text-red-400" : "text-zinc-500"
+              }`} />
+            </div>
+          </div>
+          <p className={`text-3xl font-bold ${
+            data.criticalLast24h > 0 ? "text-red-400" : "text-slate-900"
+          }`}>
+            {data.criticalLast24h}
+          </p>
+          <p className="text-xs text-zinc-500 mt-1">
+            {data.criticalLast24h > 0
+              ? "Requires attention"
+              : "No critical events"}
+          </p>
         </div>
       </div>
 
       {/* Recent Activity Feed */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-        <h3 className="text-sm font-semibold text-zinc-100 mb-4">Recent Security Activity</h3>
-        <div className="space-y-3">
-          {data.recentActivity.length === 0 && (
-            <p className="text-sm text-zinc-500 py-6 text-center">No recent security events.</p>
-          )}
-          {data.recentActivity.map((event) => (
-            <div
-              key={event.id}
-              className="flex items-start gap-3 p-3 rounded-lg bg-zinc-800/50 hover:bg-zinc-800 transition-colors"
-            >
-              <span
-                className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium mt-0.5 ${
-                  severityColors[event.severity] || 'bg-zinc-800 text-zinc-400'
-                }`}
-              >
-                {event.severity}
-              </span>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-zinc-200">
-                  {eventTypeLabels[event.event_type] || event.event_type}
-                </p>
-                {event.details && (
-                  <p className="text-xs text-zinc-400 mt-0.5 truncate">
-                    {JSON.stringify(event.details)}
-                  </p>
-                )}
-              </div>
-              <time className="text-xs text-zinc-500 whitespace-nowrap">
-                {new Date(event.created_at).toLocaleString()}
-              </time>
-            </div>
-          ))}
+      <div className="bg-white border border-slate-200 rounded-xl">
+        <div className="px-5 py-4 border-b border-slate-200">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Recent Security Events
+          </h3>
         </div>
+
+        {data.recentActivity.length === 0 ? (
+          <div className="px-5 py-10 text-center">
+            <Activity className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
+            <p className="text-sm text-zinc-500">
+              No security events recorded yet.
+            </p>
+            <p className="text-xs text-zinc-600 mt-1">
+              Events will appear here when prompt injection attempts or other
+              security-relevant actions are detected.
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-zinc-800/50">
+            {data.recentActivity.map((event) => (
+              <div
+                key={event.id}
+                className="flex items-start gap-3 px-5 py-3 hover:bg-zinc-800/30 transition-colors"
+              >
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium mt-0.5 shrink-0 ${
+                    severityColors[event.severity] || "bg-zinc-800 text-zinc-400"
+                  }`}
+                >
+                  {event.severity}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-slate-800">
+                    {eventTypeLabels[event.event_type] || event.event_type}
+                  </p>
+                  {event.details && (
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
+                      {(event.details as { matched_rule?: string }).matched_rule
+                        ? `Rule: ${(event.details as { matched_rule: string }).matched_rule}`
+                        : (event.details as { reason?: string }).reason
+                        ? `Reason: ${(event.details as { reason: string }).reason}`
+                        : JSON.stringify(event.details)}
+                    </p>
+                  )}
+                </div>
+                <time className="text-xs text-slate-600 whitespace-nowrap shrink-0">
+                  {new Date(event.created_at).toLocaleString()}
+                </time>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
