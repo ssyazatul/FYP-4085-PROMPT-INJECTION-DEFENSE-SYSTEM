@@ -1,7 +1,10 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ============================================================
+# FRONTEND (Next.js)
+# ============================================================
 
-# dependencies
-/node_modules
+# Dependencies
+/frontend/node_modules
+node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -10,32 +13,94 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# Next.js build output
+/frontend/.next/
+/frontend/out/
 /.next/
 /out/
 
-# production
+# Production build
 /build
 
-# misc
+# Testing
+/coverage
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# ============================================================
+# BACKEND (Python / FastAPI)
+# ============================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+backend/.venv/
+backend/venv/
+backend/env/
+.venv/
+venv/
+env/
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+
+# pytest / coverage
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# mypy / type checkers
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ============================================================
+# ENVIRONMENT & SECRETS
+# ============================================================
+
+**/.env
+**/.env.local
+**/.env.development
+**/.env.production
+**/.env.test
+**/.env*.local
+.env
+
+# ============================================================
+# MISC / OS
+# ============================================================
+
 .DS_Store
+Thumbs.db
 *.pem
 
-# debug
+# Debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-**/.env*
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
 
-# vercel
+# Vercel
 .vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
