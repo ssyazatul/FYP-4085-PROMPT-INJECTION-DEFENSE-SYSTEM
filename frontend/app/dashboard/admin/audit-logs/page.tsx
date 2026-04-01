@@ -1,7 +1,7 @@
 // app/dashboard/admin/audit-logs/page.tsx
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, Fragment } from "react";
 import { Activity, Search, Filter, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface AuditLog {
@@ -136,7 +136,7 @@ export default function AuditLogsPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {logs.map((log) => (
-                <>
+                <Fragment key={log.id}>
                   <tr
                     key={log.id}
                     className="hover:bg-slate-50 transition-colors cursor-pointer"
@@ -190,7 +190,7 @@ export default function AuditLogsPage() {
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>
