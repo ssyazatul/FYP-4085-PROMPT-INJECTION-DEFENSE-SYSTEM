@@ -18,6 +18,7 @@ interface SidebarProps {
     id: string;
     email: string;
     fullName: string;
+    role: string;
   };
   isAdmin?: boolean;
 }

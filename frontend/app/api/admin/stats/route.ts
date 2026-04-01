@@ -17,37 +17,41 @@ export async function GET() {
     criticalLast24hCount,
     recentActivity,
   ] = await Promise.all([
-    // Active prompt rules
-    supabase
-      .from("prompt_rules")
-      .select("*", { count: "exact", head: true })
-      .eq("is_active", true)
+    Promise.resolve(
+      supabase
+        .from("prompt_rules")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true),
+    )
       .then((r) => r.count ?? 0)
       .catch(() => 0),
 
-    // All security events in last 24h
-    supabase
-      .from("security_events")
-      .select("*", { count: "exact", head: true })
-      .gte("created_at", last24h)
+    Promise.resolve(
+      supabase
+        .from("security_events")
+        .select("*", { count: "exact", head: true })
+        .gte("created_at", last24h),
+    )
       .then((r) => r.count ?? 0)
       .catch(() => 0),
 
-    // Critical security events in last 24h
-    supabase
-      .from("security_events")
-      .select("*", { count: "exact", head: true })
-      .eq("severity", "critical")
-      .gte("created_at", last24h)
+    Promise.resolve(
+      supabase
+        .from("security_events")
+        .select("*", { count: "exact", head: true })
+        .eq("severity", "critical")
+        .gte("created_at", last24h),
+    )
       .then((r) => r.count ?? 0)
       .catch(() => 0),
 
-    // Last 15 security events (for activity feed)
-    supabase
-      .from("security_events")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(15)
+    Promise.resolve(
+      supabase
+        .from("security_events")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(15),
+    )
       .then((r) => r.data ?? [])
       .catch(() => []),
   ]);
