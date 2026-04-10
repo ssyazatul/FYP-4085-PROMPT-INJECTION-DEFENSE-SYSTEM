@@ -1,7 +1,7 @@
 // app/dashboard/admin/security-events/page.tsx
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { AlertTriangle, Search, Filter, RefreshCw, ChevronLeft, ChevronRight, Shield } from "lucide-react";
 
 interface SecurityEvent {
@@ -148,48 +148,47 @@ export default function SecurityEventsPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {events.map((event) => (
-                <>
-                  <tr
-                    key={event.id}
-                    className="hover:bg-slate-50 transition-colors cursor-pointer"
-                    onClick={() =>
-                      setExpandedEvent(expandedEvent === event.id ? null : event.id)
-                    }
-                  >
-                    <td className="px-5 py-3">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize ${
-                          severityColors[event.severity] || "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {event.severity}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3 text-sm font-medium text-slate-800">
-                      {eventTypeLabels[event.event_type] || event.event_type}
-                    </td>
-                    <td className="px-5 py-3 text-sm text-slate-500 font-mono">
-                      {event.user_id ? `${event.user_id.slice(0, 8)}...` : "—"}
-                    </td>
-                    <td className="px-5 py-3 text-sm text-slate-500">
-                      {event.ip_address || "—"}
-                    </td>
-                    <td className="px-5 py-3 text-sm text-slate-400 text-right">
-                      {new Date(event.created_at).toLocaleString()}
-                    </td>
-                  </tr>
-                  {expandedEvent === event.id && event.details && (
-                    <tr key={`${event.id}-detail`}>
-                      <td colSpan={5} className="px-5 py-3 bg-slate-50">
-                        <p className="text-xs font-semibold text-slate-600 mb-1">Event Details</p>
-                        <pre className="text-xs bg-white border border-slate-200 rounded-lg p-3 overflow-x-auto max-h-40 font-mono text-slate-600">
-                          {JSON.stringify(event.details, null, 2)}
-                        </pre>
-                      </td>
-                    </tr>
-                  )}
-                </>
-              ))}
+  <React.Fragment key={event.id}>
+    <tr
+      className="hover:bg-slate-50 transition-colors cursor-pointer"
+      onClick={() =>
+        setExpandedEvent(expandedEvent === event.id ? null : event.id)
+      }
+    >
+      <td className="px-5 py-3">
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize ${
+            severityColors[event.severity] || "bg-slate-100 text-slate-600"
+          }`}
+        >
+          {event.severity}
+        </span>
+      </td>
+      <td className="px-5 py-3 text-sm font-medium text-slate-800">
+        {eventTypeLabels[event.event_type] || event.event_type}
+      </td>
+      <td className="px-5 py-3 text-sm text-slate-500 font-mono">
+        {event.user_id ? `${event.user_id.slice(0, 8)}...` : "—"}
+      </td>
+      <td className="px-5 py-3 text-sm text-slate-500">
+        {event.ip_address || "—"}
+      </td>
+      <td className="px-5 py-3 text-sm text-slate-400 text-right">
+        {new Date(event.created_at).toLocaleString()}
+      </td>
+    </tr>
+    {expandedEvent === event.id && event.details && (
+      <tr>
+        <td colSpan={5} className="px-5 py-3 bg-slate-50">
+          <p className="text-xs font-semibold text-slate-600 mb-1">Event Details</p>
+          <pre className="text-xs bg-white border border-slate-200 rounded-lg p-3 overflow-x-auto max-h-40 font-mono text-slate-600">
+            {JSON.stringify(event.details, null, 2)}
+          </pre>
+        </td>
+      </tr>
+    )}
+  </React.Fragment>
+))}
             </tbody>
           </table>
         </div>
