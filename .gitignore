@@ -48,6 +48,7 @@ backend/venv/
 backend/env/
 .venv/
 venv/
+backend/.env
 env/
 
 # Distribution / packaging
@@ -103,4 +104,4 @@ yarn-error.log*
 *.swo
 
 # Vercel
-.vercel
+.vercelbackend/.env
